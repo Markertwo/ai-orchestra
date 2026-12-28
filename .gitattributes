@@ -1,0 +1,4 @@
+# 所有平台统一用 LF 检出，保证按内容计算哈希的测试结果一致。
+* text=auto eol=lf
+*.png binary
+*.ico binary

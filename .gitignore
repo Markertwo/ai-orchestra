@@ -1,0 +1,9 @@
+runs/
+workspaces/
+__pycache__/
+node_modules/
+dist/
+smoke-output/
+*.png
+!desktop/assets/icon.png
+.tmp/

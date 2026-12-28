@@ -1,0 +1,92 @@
+{
+  "runId": "20261023-233647-566000",
+  "seq": 44,
+  "sourceId": "ae2773614bb1b8ad9e962de97ca1de721616d6f3c2cb9f2f0d1672d23d89adbe",
+  "sourceSha256": "9bb6f8137ee6b404c92da044603a98be01e23d626020f127efb0062d21d58a96",
+  "historicalResult": "FAIL; unchanged",
+  "records": [
+    {
+      "eventId": "ae2773614bb1b8ad9e962de97ca1de721616d6f3c2cb9f2f0d1672d23d89adbe:00000001",
+      "kind": "tool_call",
+      "phase": "started",
+      "itemId": "exec-d8c512a9-8ec9-4eba-a041-e63fff3b0ebc",
+      "item": {
+        "type": "commandExecution",
+        "id": "exec-d8c512a9-8ec9-4eba-a041-e63fff3b0ebc",
+        "pluginId": null,
+        "scriptPath": null,
+        "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -LiteralPath 'roundtrip-1792813007218.txt' -Raw; [System.BitConverter]::ToString([System.IO.File]::ReadAllBytes('roundtrip-1792813007218.txt'))\"",
+        "cwd": "C:\\Users\\Example\\Desktop\\ai-orchestra-evidence\\T29\\temporary\\T29-r1-plain-undo-5328-XHwOIt\\native-workspace",
+        "processId": "88130",
+        "source": "unifiedExecStartup",
+        "status": "inProgress",
+        "commandActions": [
+          {
+            "type": "unknown",
+            "command": "Get-Content -LiteralPath 'roundtrip-1792813007218.txt' -Raw; [System.BitConverter]::ToString([System.IO.File]::ReadAllBytes('roundtrip-1792813007218.txt'))"
+          }
+        ],
+        "aggregatedOutput": null,
+        "exitCode": null,
+        "durationMs": null
+      }
+    },
+    {
+      "eventId": "ae2773614bb1b8ad9e962de97ca1de721616d6f3c2cb9f2f0d1672d23d89adbe:00000003",
+      "kind": "output_delta",
+      "itemId": "exec-d8c512a9-8ec9-4eba-a041-e63fff3b0ebc",
+      "text": "�޷����÷�����������ģʽ��֧�ֺ������͵ķ������á�\r\n����λ�� ��:2 �ַ�: 62"
+    },
+    {
+      "eventId": "ae2773614bb1b8ad9e962de97ca1de721616d6f3c2cb9f2f0d1672d23d89adbe:00000004",
+      "kind": "output_delta",
+      "itemId": "exec-d8c512a9-8ec9-4eba-a041-e63fff3b0ebc",
+      "text": "\r\n+ ... .txt' -Raw; [System.BitConverter]::ToString([System.IO.File]::Read"
+    },
+    {
+      "eventId": "ae2773614bb1b8ad9e962de97ca1de721616d6f3c2cb9f2f0d1672d23d89adbe:00000005",
+      "kind": "output_delta",
+      "itemId": "exec-d8c512a9-8ec9-4eba-a041-e63fff3b0ebc",
+      "text": "All ...\r\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    },
+    {
+      "eventId": "ae2773614bb1b8ad9e962de97ca1de721616d6f3c2cb9f2f0d1672d23d89adbe:00000006",
+      "kind": "output_delta",
+      "itemId": "exec-d8c512a9-8ec9-4eba-a041-e63fff3b0ebc",
+      "text": "~~~"
+    },
+    {
+      "eventId": "ae2773614bb1b8ad9e962de97ca1de721616d6f3c2cb9f2f0d1672d23d89adbe:00000007",
+      "kind": "output_delta",
+      "itemId": "exec-d8c512a9-8ec9-4eba-a041-e63fff3b0ebc",
+      "text": "\r\n    + CategoryInfo          : InvalidOperation: (:) []��RuntimeException\r\n    + FullyQualifiedErrorId : MethodInvocationNotSupportedInConstrainedLanguage\r\n \r\n"
+    },
+    {
+      "eventId": "ae2773614bb1b8ad9e962de97ca1de721616d6f3c2cb9f2f0d1672d23d89adbe:00000008",
+      "kind": "tool_call",
+      "phase": "completed",
+      "itemId": "exec-d8c512a9-8ec9-4eba-a041-e63fff3b0ebc",
+      "item": {
+        "type": "commandExecution",
+        "id": "exec-d8c512a9-8ec9-4eba-a041-e63fff3b0ebc",
+        "pluginId": null,
+        "scriptPath": null,
+        "command": "\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command \"Get-Content -LiteralPath 'roundtrip-1792813007218.txt' -Raw; [System.BitConverter]::ToString([System.IO.File]::ReadAllBytes('roundtrip-1792813007218.txt'))\"",
+        "cwd": "C:\\Users\\Example\\Desktop\\ai-orchestra-evidence\\T29\\temporary\\T29-r1-plain-undo-5328-XHwOIt\\native-workspace",
+        "processId": "88130",
+        "source": "unifiedExecStartup",
+        "status": "failed",
+        "commandActions": [
+          {
+            "type": "unknown",
+            "command": "Get-Content -LiteralPath 'roundtrip-1792813007218.txt' -Raw; [System.BitConverter]::ToString([System.IO.File]::ReadAllBytes('roundtrip-1792813007218.txt'))"
+          }
+        ],
+        "aggregatedOutput": "[stored in preceding output_delta records]",
+        "exitCode": 1,
+        "durationMs": 37
+      },
+      "outputStreamed": true
+    }
+  ]
+}

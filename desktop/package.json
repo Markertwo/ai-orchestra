@@ -1,0 +1,38 @@
+{
+  "name": "ai-orchestra-desktop",
+  "version": "0.2.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Desktop app: a real Claude Code terminal and a real Codex terminal side by side, with the app relaying between a lead and a worker",
+  "main": "src/main.js",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "start": "node scripts/start.js",
+    "check": "node scripts/check.js",
+    "lint": "eslint .",
+    "test": "node scripts/test.js all",
+    "test:unit": "node scripts/test.js unit",
+    "test:integration": "node scripts/test.js integration",
+    "test:ui": "node scripts/ui-test.js",
+    "test:all": "npm run check && npm run smoke && npm test && npm run test:ui",
+    "smoke": "node scripts/smoke.js",
+    "real": "node scripts/real-terminals.js",
+    "tour": "node scripts/tour.js",
+    "package:dir": "node scripts/portable.js",
+    "package:cold-smoke": "node scripts/portable-cold-smoke.js"
+  },
+  "devDependencies": {
+    "electron": "44.11.3",
+    "eslint": "10.15.0",
+    "globals": "17.14.0"
+  },
+  "dependencies": {
+    "@lydell/node-pty": "1.2.0-beta.15",
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/headless": "6.0.0",
+    "@xterm/xterm": "6.0.0",
+    "ws": "8.23.4"
+  }
+}

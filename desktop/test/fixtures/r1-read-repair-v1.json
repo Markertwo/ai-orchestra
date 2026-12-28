@@ -1,0 +1,53 @@
+{
+  "beforeCommit": "67bea33",
+  "nonce": "abcdef01",
+  "cases": [
+    {
+      "args": {
+        "candidateAcceptance": false,
+        "missing": [
+          {
+            "artifact": "final.txt",
+            "absolutePath": "C:/fixed/project/final.txt"
+          }
+        ],
+        "failedCalls": []
+      },
+      "text": "App could not verify the claimed Lead reads from this turn's archived native tool results. The proposed met/done has not been accepted. One same-session read repair is available; no Worker is dispatched. Files requiring a successful complete read of their current measured bytes:\n\"C:/fixed/project/final.txt\"\nReturn a fresh decision after the missing read evidence is available. Basis text and Worker reports do not establish a read.\n<<<UNTRUSTED native-read-diagnostic abcdef01>>>\n[{\"artifact\":\"final.txt\",\"absolutePath\":\"C:/fixed/project/final.txt\"}]\n<<<END abcdef01>>>"
+    },
+    {
+      "args": {
+        "candidateAcceptance": false,
+        "missing": [
+          {
+            "artifact": "final.txt",
+            "absolutePath": "C:/fixed/project/final.txt"
+          }
+        ],
+        "failedCalls": [
+          {
+            "itemId": "read-failed",
+            "exitCode": 1,
+            "isError": null,
+            "output": "MethodInvocationNotSupportedInConstrainedLanguage",
+            "sourceId": "source-fixed",
+            "seq": 11
+          }
+        ]
+      },
+      "text": "App could not verify the claimed Lead reads from this turn's archived native tool results. The proposed met/done has not been accepted. One same-session read repair is available; no Worker is dispatched. Files requiring a successful complete read of their current measured bytes:\n\"C:/fixed/project/final.txt\"\nReturn a fresh decision after the missing read evidence is available. Basis text and Worker reports do not establish a read.\nitemId read-failed; exitCode 1; isError null\n<<<UNTRUSTED native-tool-output abcdef01>>>\nMethodInvocationNotSupportedInConstrainedLanguage\n<<<END abcdef01>>>"
+    },
+    {
+      "args": {
+        "candidateAcceptance": false,
+        "missing": [
+          {
+            "reason": "no declared artifact"
+          }
+        ],
+        "failedCalls": []
+      },
+      "text": "App could not verify the claimed Lead reads from this turn's archived native tool results. The proposed met/done has not been accepted. One same-session read repair is available; no Worker is dispatched. A successful native read with nonempty output is required.\nReturn a fresh decision after the missing read evidence is available. Basis text and Worker reports do not establish a read.\n<<<UNTRUSTED native-read-diagnostic abcdef01>>>\n[{\"reason\":\"no declared artifact\"}]\n<<<END abcdef01>>>"
+    }
+  ]
+}

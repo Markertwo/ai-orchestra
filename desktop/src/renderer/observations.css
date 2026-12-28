@@ -1,0 +1,8 @@
+.observations { overflow-wrap: anywhere; }
+.observation-card { border-top: 1px solid var(--border); padding: 10px 0; }
+.observation-card summary { cursor: pointer; }
+.observation-source { margin: 8px 0; }
+.observation-source code { display: block; white-space: normal; word-break: break-all; }
+.observation-source button { margin: 4px 6px 0 0; }
+.observation-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.observation-implementation { max-width: 100%; }
