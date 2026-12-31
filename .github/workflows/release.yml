@@ -1,0 +1,80 @@
+name: Publish release
+
+# 只能由有写权限的人手动启动。直接发布一次已通过的 “Windows installer” 构建，不重新生成，保证发布的就是测试过的文件。
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: '已通过的 Windows installer 运行编号（网址 /actions/runs/ 后面的数字）'
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: publish-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # 创建标签和 Release
+      actions: read # 读取构建产物
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ inputs.run_id }}
+    steps:
+      - name: Check the build
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]] || { echo "运行编号必须是数字"; exit 1; }
+          run=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID")
+          [[ $(jq -r .path <<<"$run") == .github/workflows/installer.yml ]] || { echo "不是安装包构建"; exit 1; }
+          [[ $(jq -r .conclusion <<<"$run") == success ]] || { echo "这次构建没有通过"; exit 1; }
+          [[ $(jq -r .head_repository.full_name <<<"$run") == "$GH_REPO" ]] || { echo "构建来自其他仓库"; exit 1; }
+          sha=$(jq -r .head_sha <<<"$run")
+          relation=$(gh api "repos/$GH_REPO/compare/$sha...main" --jq .status)
+          [[ $relation == ahead || $relation == identical ]] || { echo "构建的代码不在 main 里"; exit 1; }
+          version=$(gh api "repos/$GH_REPO/contents/desktop/package.json?ref=$sha" --jq .content | base64 -d | jq -r .version)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "版本号无效"; exit 1; }
+          echo "SHA=$sha" >> "$GITHUB_ENV"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Download and verify the files
+        run: |
+          set -euo pipefail
+          gh run download "$RUN_ID" --name ai-orchestra-windows-x64 --dir files
+          cd files
+          sha256sum --check --strict SHA256SUMS.txt
+          [[ $(wc -l < SHA256SUMS.txt) == 2 ]]
+          ls -l "AI-Orchestra-Setup-$VERSION-x64.exe" "AI-Orchestra-$VERSION-win-x64.zip"
+      - name: Publish as a prerelease
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'NOTES'
+          早期版本，欢迎试用和反馈。An early version; feedback is welcome.
+
+          ## 下载 / Downloads
+
+          - `AI-Orchestra-Setup-…-x64.exe`：安装包，只装给当前用户 / installer for the current user
+          - `AI-Orchestra-…-win-x64.zip`：免安装版，解压后运行 `AIOrchestra.exe` / portable version
+          - `SHA256SUMS.txt`：校验值 / checksums
+
+          ## 使用前请先准备 / Requirements
+
+          - 64 位 Windows（x64）、Node.js 22.12 或更高版本、Git
+          - Claude Code、Codex CLI、Antigravity CLI 中的至少一种，已安装并登录 / at least one of these CLIs, signed in
+
+          ## 请注意 / Please note
+
+          - 程序没有数字签名。Windows 可能提示“未知发布者”；开启了“智能应用控制”（Smart App Control）的电脑可能会直接拦截，这时请从源码启动，不必为此关闭系统保护。The files are unsigned, so Windows may warn about them, and Smart App Control may block them; in that case run from source rather than turning protection off.
+          - 应用会在你选的文件夹里修改文件、运行命令并创建 Git 提交，请先看 README 的“已知限制”。The app edits files, runs commands and creates Git commits in the folder you choose.
+          - 界面以中文为主。The interface is mainly Chinese.
+
+          [报告问题或提建议 / Feedback](https://github.com/Markertwo/ai-orchestra/issues/new/choose) · [参与贡献 / Contributing](https://github.com/Markertwo/ai-orchestra/blob/main/CONTRIBUTING.md)
+          NOTES
+          gh release create "v$VERSION" files/*.exe files/*.zip files/SHA256SUMS.txt \
+            --target "$SHA" --title "AI Orchestra $VERSION" --notes-file notes.md --prerelease
