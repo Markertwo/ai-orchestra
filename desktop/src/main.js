@@ -33,6 +33,7 @@ const INDEX = path.join(HERE, 'renderer', 'index.html');
 const INDEX_URL = pathToFileURL(INDEX).href;
 // Windows paths ignore letter case, so a file URL to our page may differ from INDEX_URL in case only; anything else must match exactly.
 const isIndexUrl = (url) => url === INDEX_URL || (process.platform === 'win32' && typeof url === 'string' && url.toLowerCase() === INDEX_URL.toLowerCase());
+const FEEDBACK_URL = 'https://github.com/Markertwo/ai-orchestra/issues/new/choose';
 const SMOKE = process.env.ORCH_SMOKE_CONFIG || '';        // test hook, see scripts/smoke.js
 // Smoke tests get a fresh profile, so saved form values / history from earlier launches cannot leak in.
 if (SMOKE) app.setPath('userData', process.env.ORCH_SMOKE_PROFILE || fs.mkdtempSync(path.join(os.tmpdir(), 'orch-smoke-profile-')));
@@ -559,6 +560,8 @@ handle('diagnostics:export', guard(async (ctx) => {
   if (r.canceled || !r.filePath) return null;
   return exportDiagnostics(r.filePath, snapshot);
 }));
+// Opens the project's public feedback page in the browser. Nothing about this computer is added to the address.
+handle('feedback:open', guard(async () => { await shell.openExternal(FEEDBACK_URL); return true; }));
 handle('workspace:status', (ctx, ws) => ctx.manager.workspaceStatus(typeof ws === 'string' ? ws : ''));
 // the files and folders of a workspace for the input's @ picker and folder list (read-only, see workspace-files.js)
 handle('workspace:entries', (ctx, ws, query, dirsOnly) => workspaceFiles.search(typeof ws === 'string' ? ws : '', typeof query === 'string' ? query : '', { dirsOnly: dirsOnly === true }));

@@ -1008,7 +1008,7 @@ scenario('diagnostics: resources, failure patterns and a private export remain a
   const diagnostic = { v: 1, generatedAt: new Date().toISOString(), runtime: { logicalCpus: 8, freeMemoryBytes: 2 * 1024 ** 3, totalMemoryBytes: 16 * 1024 ** 3, appRssBytes: 0.5 * 1024 ** 3, eventLoopP95Ms: 21 },
     active: [{ running: true }], recent: { sampled: 12, verified: 7, reviewed: 2, statuses: { transport_error: 3 }, storage: { recovered: 1 }, verification: { checks: 20, failed: 2, timedOut: 1 },
       turns: { lead: { calls: 10, failed: 1, averageMs: 1000 }, worker: { calls: 8, failed: 2, averageMs: 2000 } }, compactions: { lead: 1, worker: 3 } }, recommendations: [{ code: 'memory_pressure', message: '可用内存偏低' }] };
-  await open({ diagnostics: () => ({ ok: true, value: diagnostic }), exportDiagnostics: () => ({ ok: true, value: 'C:\\diagnostics.json' }) });
+  await open({ diagnostics: () => ({ ok: true, value: diagnostic }), exportDiagnostics: () => ({ ok: true, value: 'C:\\diagnostics.json' }), openFeedback: () => ({ ok: true, value: true }) });
   await click('#btn-settings'); await sleep(80);
   assert.equal(called('diagnostics').length, 1);
   assert.match(await js(`document.querySelector('[data-diagnostics-body]').textContent`), /8 个逻辑 CPU/);
@@ -1017,6 +1017,9 @@ scenario('diagnostics: resources, failure patterns and a private export remain a
   await pointerClick('[data-diagnostics-export]');
   assert.equal(called('exportDiagnostics').length, 1);
   assert.match(await js(`document.querySelector('[data-diagnostics-feedback]').textContent`), /已导出/);
+  await pointerClick('[data-feedback-open]');
+  assert.equal(called('openFeedback').length, 1);
+  assert.match(await js(`document.querySelector('[data-diagnostics-feedback]').textContent`), /已在浏览器中打开反馈页/);
   await pointerClick('[data-diagnostics-refresh]');
   assert.equal(called('diagnostics').length, 2);
   await shot('diagnostics-panel');

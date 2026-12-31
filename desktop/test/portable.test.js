@@ -18,6 +18,7 @@ function fixture(){
  put('source/desktop/package-lock.json',JSON.stringify({lockfileVersion:3,packages}));
  put('source/desktop/src/main.js',"require('@fixture/main');");put('source/desktop/src/renderer/index.html','<main>AI Orchestra</main>');
  for(const location of ['skills','.claude/skills','.agents/skills'])put('source/'+location+'/orchestra-iterate/SKILL.md','authorized physical skill copy');
+ put('source/desktop/assets/icon.png','synthetic icon');put('source/desktop/assets/icon.ico','synthetic icon');put('source/LICENSE','synthetic project license');
  put('source/.claude/auth.json','SYNTHETIC TEST SENTINEL ONLY');put('source/desktop/test/fake-agent.js','must not ship');
  put('electron/electron.exe','synthetic electron binary');put('electron/electron_wer.dll','synthetic crash helper');put('electron/LICENSE','synthetic license');put('electron/resources/default_app.asar','must not ship');
  return{root,repo,desktop,electron,out,put};
@@ -32,6 +33,17 @@ test('M-L3-01 portable builder preserves resources/app/desktop layout and locked
  assert.equal(fs.existsSync(path.join(app,'desktop/test')),false);assert.equal(fs.existsSync(path.join(app,'.claude/auth.json')),false);
  for(const location of ['skills','.claude/skills','.agents/skills'])assert.ok(fs.existsSync(path.join(app,location,'orchestra-iterate/SKILL.md')));
  assert.ok(result.dependencies.some(x=>x.name==='@fixture/native'));assert.equal(verifyPortable(f.out).status,'PASS');
+});
+test('packaged app carries its icons and license, and its manifest names no path of the build machine',()=>{
+ const {buildPortable,verifyPortable}=api(),f=fixture();let stamped=null;
+ buildPortable({desktopRoot:f.desktop,electronDirectory:f.electron,destination:f.out,stamp:(file,info)=>{stamped=info;fs.appendFileSync(file,' stamped');}});
+ for(const name of ['icon.png','icon.ico'])assert.ok(fs.existsSync(path.join(f.out,'resources/app/desktop/assets',name)),name);
+ assert.equal(fs.readFileSync(path.join(f.out,'LICENSE.AIOrchestra.txt'),'utf8'),'synthetic project license');
+ assert.equal(fs.readFileSync(path.join(f.out,'LICENSE'),'utf8'),'synthetic license','Electron keeps its own license');
+ const text=fs.readFileSync(path.join(f.out,'package-manifest.json'),'utf8'),manifest=JSON.parse(text);
+ assert.equal('root' in manifest,false);assert.equal('sourceRoot' in manifest,false);
+ assert.equal(text.includes(JSON.stringify(f.root).slice(1,-1)),false,'no absolute build path is published');
+ assert.equal(stamped.version,'0.2.0');assert.equal(verifyPortable(f.out).status,'PASS','the inventory hashes the stamped executable');
 });
 test('M-L3-01 portable payload verification detects changed and additional bytes',()=>{
  const {buildPortable,verifyPortable}=api(),f=fixture();buildPortable({desktopRoot:f.desktop,electronDirectory:f.electron,destination:f.out});

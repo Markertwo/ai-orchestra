@@ -1,0 +1,22 @@
+name: 功能建议 / Feature request
+description: 希望增加或改进什么。Suggest something new or better.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 遇到了什么不方便 / What problem are you trying to solve?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: 希望怎样改 / What would you like to see?
+    validations:
+      required: true
+  - type: checkboxes
+    id: help
+    attributes:
+      label: 参与 / Contributing
+      options:
+        - label: 我愿意参与实现 / I would like to help build this

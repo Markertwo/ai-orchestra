@@ -1,0 +1,61 @@
+name: 报告问题 / Bug report
+description: 程序出错、卡住，或结果和预期不一样。Something is broken or unexpected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        中文、英文都可以。提交的内容会公开，请先删掉密钥、私有代码和个人信息。
+        Chinese or English is fine. Issues are public: remove secrets, private code and personal data first.
+  - type: input
+    id: version
+    attributes:
+      label: AI Orchestra 版本 / Version
+      placeholder: 0.2.0
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: 安装方式 / How did you install it?
+      options:
+        - 安装包 / Installer (.exe)
+        - 免安装版 / Portable (.zip)
+        - 源代码 / From source
+    validations:
+      required: true
+  - type: dropdown
+    id: engines
+    attributes:
+      label: 用到的命令行工具 / Which CLIs were in use?
+      multiple: true
+      options:
+        - Claude Code
+        - Codex CLI
+        - Antigravity CLI (agy)
+        - 还没开始运行 / None yet
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 怎样重现 / Steps to reproduce
+      placeholder: |
+        1. 打开……
+        2. 点击……
+        3. 看到……
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果和实际结果 / Expected and actual result
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: 诊断文件或截图（可选）/ Diagnostics or screenshots (optional)
+      description: |
+        在应用里打开“设置 → 运行诊断 → 导出诊断”，把导出的 JSON 文件拖到这里。它不包含任务正文、代码、终端输出和目录路径。
+        In the app: Settings → 运行诊断 → 导出诊断, then drop the JSON file here.

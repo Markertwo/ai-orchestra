@@ -1,0 +1,51 @@
+name: Windows installer
+
+# 只生成并测试安装包，结果作为构建产物保存；不签名，也不发布到 Releases。
+on:
+  push:
+    branches: ['installer/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: desktop
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci
+      - run: npm run package:installer
+      # 在这台一次性的机器上真实安装、启动、覆盖安装和卸载。
+      - run: node scripts/installer-smoke.js
+      - name: Cold start of the portable zip
+        run: |
+          Expand-Archive (Get-Item dist/*.zip) "$env:RUNNER_TEMP/portable"
+          node scripts/portable-cold-smoke.js --directory "$env:RUNNER_TEMP/portable"
+        env:
+          ORCH_PACKAGE_SMOKE_OUTPUT: '${{ runner.temp }}/cold'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ai-orchestra-windows-x64
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.zip
+            desktop/dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14

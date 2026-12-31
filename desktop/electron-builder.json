@@ -1,0 +1,26 @@
+{
+  "appId": "com.markertwo.aiorchestra",
+  "productName": "AI Orchestra",
+  "directories": { "output": "dist", "buildResources": "assets" },
+  "publish": null,
+  "win": {
+    "executableName": "AIOrchestra",
+    "icon": "assets/icon.ico",
+    "target": [
+      { "target": "nsis", "arch": ["x64"] },
+      { "target": "zip", "arch": ["x64"] }
+    ],
+    "artifactName": "AI-Orchestra-${version}-win-${arch}.${ext}"
+  },
+  "nsis": {
+    "oneClick": true,
+    "perMachine": false,
+    "deleteAppDataOnUninstall": false,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "AI Orchestra",
+    "packElevateHelper": false,
+    "differentialPackage": false,
+    "artifactName": "AI-Orchestra-Setup-${version}-${arch}.${ext}"
+  }
+}

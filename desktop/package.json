@@ -21,10 +21,12 @@
     "real": "node scripts/real-terminals.js",
     "tour": "node scripts/tour.js",
     "package:dir": "node scripts/portable.js",
+    "package:installer": "node scripts/installer.js",
     "package:cold-smoke": "node scripts/portable-cold-smoke.js"
   },
   "devDependencies": {
     "electron": "44.11.3",
+    "electron-builder": "26.18.0",
     "eslint": "10.15.0",
     "globals": "17.14.0"
   },

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 安全漏洞 / Security vulnerability
+    url: https://github.com/Markertwo/ai-orchestra/blob/main/SECURITY.md
+    about: 请不要公开提交漏洞细节，先看这里。Please do not post vulnerability details publicly.

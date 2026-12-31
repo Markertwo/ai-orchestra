@@ -33,6 +33,12 @@
       return pending;
     }
     refresh.addEventListener('click', load);
+    root.querySelector('[data-feedback-open]').addEventListener('click', async () => {
+      try {
+        const r = await api.openFeedback();
+        feedback.textContent = r?.ok ? '已在浏览器中打开反馈页；可以附上导出的诊断文件' : `无法打开反馈页：${r?.error || '未知错误'}`;
+      } catch (e) { feedback.textContent = `无法打开反馈页：${e.message}`; }
+    });
     exportButton.addEventListener('click', async () => {
       exportButton.disabled = true;
       try {

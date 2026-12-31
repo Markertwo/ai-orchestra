@@ -39,7 +39,21 @@ function productionClosure(desktop,manifest,lock){
  for(const name of Object.keys(manifest.optionalDependencies||{}))add(name,desktop,true);
  return{dependencies:[...selected.values()],optionalMissing:[...new Set(optionalMissing)].sort()};
 }
-function buildPortable({desktopRoot=path.resolve(__dirname,'..'),electronDirectory,destination=process.env.ORCH_PACKAGE_OUTPUT||path.join(os.tmpdir(),'ai-orchestra-portable-'+Date.now())}={}){
+// Gives the renamed Electron program this app's own icon and file properties. resedit comes with electron-builder.
+function stampExecutable(file,{version,icon,copyright}){
+ const {NtExecutable,NtExecutableResource,Data,Resource}=require(require.resolve('resedit',{paths:[path.dirname(require.resolve('app-builder-lib/package.json'))]}));
+ const program=NtExecutable.from(fs.readFileSync(file)),resources=NtExecutableResource.from(program),images=Data.IconFile.from(fs.readFileSync(icon)).icons.map(x=>x.data);
+ const groups=Resource.IconGroupEntry.fromEntries(resources.entries),info=Resource.VersionInfo.fromEntries(resources.entries)[0];
+ if(!groups.length||!info)throw Error('Electron executable has no icon or version resource to replace');
+ for(const group of groups)Resource.IconGroupEntry.replaceIconsForResource(resources.entries,group.id,group.lang,images);
+ const [major,minor,patch]=version.split(/[.-]/).map(Number);
+ for(const language of info.getAllLanguagesForStringValues()){
+  info.setFileVersion(major,minor,patch,0,language.lang);info.setProductVersion(major,minor,patch,0,language.lang);
+  info.setStringValues(language,{ProductName:'AI Orchestra',FileDescription:'AI Orchestra',CompanyName:'Markertwo',LegalCopyright:copyright,InternalName:'AIOrchestra',OriginalFilename:'AIOrchestra.exe',FileVersion:version,ProductVersion:version});
+ }
+ info.outputToResourceEntries(resources.entries);resources.outputResource(program);fs.writeFileSync(file,Buffer.from(program.generate()));
+}
+function buildPortable({stamp=null,desktopRoot=path.resolve(__dirname,'..'),electronDirectory,destination=process.env.ORCH_PACKAGE_OUTPUT||path.join(os.tmpdir(),'ai-orchestra-portable-'+Date.now())}={}){
  const desktop=fs.realpathSync.native(desktopRoot),repository=path.dirname(desktop),out=future(path.resolve(destination));
  if(within(repository,out))throw Error('package destination must be outside the source repository');
  if(fs.existsSync(out))throw Error('package destination already exists; preserve it and choose a new path');
@@ -50,6 +64,8 @@ function buildPortable({desktopRoot=path.resolve(__dirname,'..'),electronDirecto
  const runtimePackage=JSON.parse(fs.readFileSync(path.join(electron,'../package.json'),'utf8')),lockedElectronVersion=lock.packages?.['node_modules/electron']?.version;
  if(runtimePackage.name!=='electron'||!lockedElectronVersion||runtimePackage.version!==lockedElectronVersion)throw Error('Electron runtime differs from dependency lock');
  for(const location of ['skills','.claude/skills','.agents/skills'])if(!fs.existsSync(path.join(repository,location,'orchestra-iterate/SKILL.md')))throw Error('physical shared Skill copy is missing: '+location);
+ const license=path.join(repository,'LICENSE');
+ for(const file of [license,path.join(desktop,'assets/icon.png'),path.join(desktop,'assets/icon.ico')])if(!fs.existsSync(file))throw Error('package input is missing: '+path.relative(repository,file));
  // All dependency and source admission happens before a new output is created.
  copyTree(electron,out,{exclude:file=>path.relative(electron,file).replaceAll(path.sep,'/')==='resources/default_app.asar'});
  fs.renameSync(path.join(out,'electron.exe'),path.join(out,'AIOrchestra.exe'));
@@ -58,14 +74,18 @@ function buildPortable({desktopRoot=path.resolve(__dirname,'..'),electronDirecto
  fs.writeFileSync(path.join(app,'package.json'),JSON.stringify({name:manifest.name,productName:'AI Orchestra',version:manifest.version,main:'desktop/src/main.js'},null,2)+'\n',{flag:'wx'});
  for(const name of ['package.json','package-lock.json'])copyTree(path.join(desktop,name),path.join(app,'desktop',name));
  copyTree(path.join(desktop,'src'),path.join(app,'desktop/src'));
+ for(const name of ['icon.png','icon.ico'])copyTree(path.join(desktop,'assets',name),path.join(app,'desktop/assets',name)); // window and tray icon
+ copyTree(license,path.join(out,'LICENSE.AIOrchestra.txt')); // LICENSE itself is Electron's
+ if(stamp)stamp(path.join(out,'AIOrchestra.exe'),{version:manifest.version,icon:path.join(desktop,'assets/icon.ico'),copyright:(/^Copyright.*$/m.exec(fs.readFileSync(license,'utf8'))||[''])[0].trim()});
  for(const location of ['skills','.claude/skills','.agents/skills'])copyTree(path.join(repository,location,'orchestra-iterate'),path.join(app,location,'orchestra-iterate'));
  for(const dependency of closure.dependencies)copyTree(dependency.directory,path.join(app,'desktop',dependency.relative),{exclude:file=>path.basename(file)==='node_modules'});
  let sourceCommit=null,workingTreeDirty=null;if(fs.existsSync(path.join(repository,'.git'))){const options={cwd:repository,encoding:'utf8',windowsHide:true};sourceCommit=execFileSync('git',['rev-parse','HEAD'],options).trim();workingTreeDirty=execFileSync('git',['status','--porcelain','-z'],options).length>0;}
  const result={format:'ai-orchestra-portable-v1',createdAtUtc:new Date().toISOString(),sourceCommit,workingTreeDirty,platform:'win32',architecture:process.arch,electronVersion:lockedElectronVersion,
-  executable:'AIOrchestra.exe',main:'resources/app/desktop/src/main.js',root:out,sourceRoot:repository,
+  executable:'AIOrchestra.exe',main:'resources/app/desktop/src/main.js',
   dependencies:closure.dependencies.map(({directory,...x})=>x),optionalMissing:closure.optionalMissing,files:inventory(out)};
  fs.writeFileSync(path.join(out,MANIFEST),JSON.stringify(result,null,2)+'\n',{flag:'wx'});
- verifyPortable(out);return result;
+ // Published with the app: the manifest itself never names a folder of the build machine.
+ verifyPortable(out);return{...result,root:out};
 }
 function verifyPortable(directory){
  const root=fs.realpathSync.native(directory),file=path.join(root,MANIFEST),manifest=JSON.parse(fs.readFileSync(file,'utf8'));
@@ -76,5 +96,5 @@ function verifyPortable(directory){
  if(expected.size)throw Error('portable package file missing: '+[...expected.keys()][0]);
  return{status:'PASS',directory:root,files:actual.length,manifestSha256:hashFile(file),sourceCommit:manifest.sourceCommit};
 }
-module.exports={buildPortable,verifyPortable,hashFile};
-if(require.main===module){try{const args=process.argv.slice(2);if(args.length&&!(args.length===2&&args[0]==='--out'))throw Error('usage: node scripts/portable.js [--out external-directory]');const result=buildPortable(args.length?{destination:args[1]}:{});console.log(JSON.stringify({status:'PASS',directory:result.root,executable:path.join(result.root,result.executable),sourceCommit:result.sourceCommit,workingTreeDirty:result.workingTreeDirty,dependencies:result.dependencies,verification:verifyPortable(result.root)}));}catch(error){console.error(error.stack||error);process.exitCode=1;}}
+module.exports={buildPortable,stampExecutable,verifyPortable,hashFile};
+if(require.main===module){try{const args=process.argv.slice(2);if(args.length&&!(args.length===2&&args[0]==='--out'))throw Error('usage: node scripts/portable.js [--out external-directory]');const result=buildPortable({stamp:stampExecutable,...(args.length?{destination:args[1]}:{})});console.log(JSON.stringify({status:'PASS',directory:result.root,executable:path.join(result.root,result.executable),sourceCommit:result.sourceCommit,workingTreeDirty:result.workingTreeDirty,dependencies:result.dependencies,verification:verifyPortable(result.root)}));}catch(error){console.error(error.stack||error);process.exitCode=1;}}

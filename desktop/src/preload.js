@@ -79,6 +79,7 @@ contextBridge.exposeInMainWorld('orch', {
   selfDevStart: (input) => ipcRenderer.invoke('selfdev:start', input),
   selfDevVerify: (id) => ipcRenderer.invoke('selfdev:verify', short(id, 64)),
   exportDiagnostics: () => ipcRenderer.invoke('diagnostics:export'),
+  openFeedback: () => ipcRenderer.invoke('feedback:open'),
   workspaceStatus: (ws) => ipcRenderer.invoke('workspace:status', short(ws, 1000)),
   // files and folders of the workspace matching what was typed after "@" (dirsOnly: the folder list)
   workspaceEntries: (ws, query, dirsOnly) => ipcRenderer.invoke('workspace:entries', short(ws, 1000), short(query, 200), dirsOnly === true),
