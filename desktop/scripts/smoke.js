@@ -163,7 +163,7 @@ async function runMode(mode) {
     assert.equal(f.bodyOverflowX, false, 'no horizontal page scroll');
     assert.deepEqual(f.orchKeys, ['answer', 'answerDialog', 'askSide', 'capabilityAnalyse', 'changeScope', 'capabilityEnqueueFinding', 'capabilityGet', 'capabilityList', 'capabilityRuns', 'capabilitySetAuto', 'cleanLaneData', 'closeTerminals', 'costSummary', 'deleteThread', 'diagnostics', 'discardRun', 'editRequirement', 'enableElevatedSandbox', 'envCheck', 'exportDiagnostics', 'exportDiff', 'exportReportFacts', 'focusWindow', 'forceReady', 'getReport', 'holdQuotaWait', 'info', 'interruptedRuns', 'jobCancel', 'jobDismiss', 'jobEnqueue', 'jobPause', 'jobReconcile', 'jobRetry', 'jobsList', 'kill', 'laneData', 'lessonActivate', 'lessonReadEventSource', 'lessonReadSource', 'lessonRevoke', 'lessonValidate', 'lessonValidationRuns', 'lessonsList', 'listCatalog', 'listHistory', 'listThreads', 'loadHistory',
       'manualControl', 'newSession', 'newWindow', 'onAppChanged', 'onCapabilityNotice', 'onEvent', 'onRunExit', 'onSessionShow',
-      'onTermData', 'onTermState', 'onWorkerSlots', 'openReport', 'pickFolder', 'quit', 'readEvidenceSource',
+      'onTermData', 'onTermState', 'onWorkerSlots', 'openFeedback', 'openReport', 'pickFolder', 'quit', 'readEvidenceSource',
       'resolveWorkspaceChange', 'respond', 'resumeCheck', 'resumeRun', 'revealFile', 'runDiff', 'selectStrategy',
       'sendNote', 'startRun', 'startTerminals', 'stop',
       'switchSession', 'termInput', 'termResize', 'termSnapshot', 'threadSettings', 'undoRun', 'workspaceEntries',
